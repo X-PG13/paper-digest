@@ -7,6 +7,16 @@ Versioning.
 
 ## [Unreleased]
 
+- RSS/Atom feeds and GitHub release, tag, and commit Atom feeds can now be
+  configured next to the existing literature sources. Items use the same
+  keyword, lookback, and dedup path as papers. `examples/agent-coverage.toml`
+  shows LLM agents, coding agents, and agent/coding benchmarks across arXiv,
+  OpenAlex, verified lab blogs, and curated GitHub release watchlists.
+  Anthropic, Meta AI, xAI, DeepSeek, and Moonshot did not have a usable public
+  blog feed on 2026-12-08; the example documents that and watches the GitHub
+  repos that do publish releases. The Feishu arXiv example adds an LLM Agents
+  feed and treats SWE as the coding-agent section, including IDE/CLI agents
+  and agent harnesses.
 - Optional offline English-to-Chinese translation now covers paper titles and
   bounded abstract excerpts, with a checksum-verified pinned model installer,
   GitHub Actions caching, and a non-blocking delivery fallback.

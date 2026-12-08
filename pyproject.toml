@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "paper-digest"
 dynamic = ["version"]
-description = "Generate daily research digests from arXiv, Crossref, PubMed, Semantic Scholar, and OpenAlex."
+description = "Generate daily research digests from arXiv, Crossref, PubMed, Semantic Scholar, OpenAlex, RSS/Atom feeds, and GitHub releases."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12"

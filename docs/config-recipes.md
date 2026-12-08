@@ -73,8 +73,8 @@ max_items = 15
 
 Use [`examples/feishu-lm-arxiv.toml`](../examples/feishu-lm-arxiv.toml) when
 you want the scheduled GitHub workflow to send one Chinese Feishu message each
-morning for new LLM, agent/coding benchmark, SWE, and Terminal-Bench papers
-from arXiv. The example uses a pinned offline English-to-Chinese model for
+morning for new LLM, LLM-agent, agent/coding benchmark, SWE, and Terminal-Bench
+papers from arXiv. The example uses a pinned offline English-to-Chinese model for
 titles and abstract excerpts, so automatic translation does not require an
 OpenAI API key.
 
@@ -86,18 +86,23 @@ Operational steps:
 3. Trigger `Daily Digest` manually once on `main`.
 4. Let the default workflow schedule deliver at about `09:07 Asia/Shanghai`.
 
-The example keeps four feed sections:
+The example keeps five feed sections:
 
 - `LLM`: language-model training, reasoning, alignment, RAG, and multimodal
   language-model papers from `cs.CL`, `cs.AI`, and `cs.LG`.
+- `LLM Agents`: multi-agent systems, tool use, function calling, agent memory,
+  planning, and agent frameworks. Coding-agent and benchmark terms are excluded
+  so those papers stay in the sections below.
 - `Agent/Coding Benchmarks`: benchmark and evaluation papers specifically about
-  AI agents, LLM agents, coding agents, tool use, computer use, and web agents.
-- `SWE`: SWE-bench, coding-agent, repository-level code editing,
-  program-repair, bug-fixing, test-generation, and patch-generation papers.
+  AI agents, LLM agents, coding agents, tool use, computer use, and web agents,
+  including LiveCodeBench, OSWorld, and tau-bench.
+- `SWE`: SWE-bench, coding-agent, IDE/CLI agent, agent-harness,
+  repository-level code editing, program-repair, bug-fixing, test-generation,
+  and patch-generation papers.
 - `Terminal-Bench`: Terminal-Bench, terminal-agent, shell-agent, CLI-agent, and
   command-line benchmark papers.
 
-All four feeds exclude Security, prompt-injection, jailbreak, vulnerability,
+All five feeds exclude Security, prompt-injection, jailbreak, vulnerability,
 adversarial-attack, and malware terms. The benchmark feed excludes SWE-bench
 and Terminal-specific terms so those papers stay in their dedicated sections;
 the LLM feed excludes SWE, Terminal, and agent/coding benchmark terms.
@@ -171,6 +176,42 @@ action_max_items = 5
 action_overdue_only = false
 action_due_within_days = 7
 ```
+
+## 6. LLM Agents, Coding Agents, and Benchmarks
+
+Use [`examples/agent-coverage.toml`](../examples/agent-coverage.toml) when the
+digest should cover three topic areas from papers, lab blogs, and GitHub:
+
+1. LLM agents: frameworks, planning, tool use, memory, and multi-agent systems.
+2. Coding agents: coding agents, IDE/CLI agents, and agent harnesses.
+3. Agent and coding benchmarks, including leaderboard-style releases.
+
+The example enables:
+
+- arXiv plus OpenAlex for papers. Crossref, PubMed, and Semantic Scholar stay
+  available with the same `queries` fields documented in
+  [`config.example.toml`](../config.example.toml).
+- `source = "rss"` for verified lab and university feeds: OpenAI, Google
+  DeepMind, Google Research, Microsoft Research, Mistral, Qwen, Berkeley BAIR,
+  CMU ML, MIT News AI, Allen Institute for AI, and Stanford CRFM.
+- `source = "github"` with `repositories = ["owner/name"]` and
+  `types = ["releases"]`. Tags and commit feeds are opt-in via `types`.
+
+Anthropic, Meta AI, xAI, DeepSeek, and Moonshot did not publish a usable blog
+feed when those URLs were checked. The coding-agent GitHub list includes
+Anthropic Claude Code and Moonshot kimi-cli. Empty release feeds, such as
+DeepSeek-Coder, are called out in comments instead of being fetched by default.
+GitHub topic and repository-search Atom endpoints are not usable, so new repos
+are a curated watchlist: add `owner/name` when you want them.
+
+Leave `keywords` empty on a GitHub feed to keep every release inside the
+lookback window. Release titles are often version numbers, and the repository
+list is the topic filter. Blog feeds need keywords because those RSS documents
+cover the whole lab.
+
+One unreachable `feed_urls` or repository URL fails that feed. Remove it or
+fix the URL before the next scheduled run. Duplicated blog URLs are fetched
+once per feed.
 
 ## Notes
 

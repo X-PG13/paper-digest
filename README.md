@@ -11,6 +11,7 @@ latest research papers every day and turning them into a readable digest.
 The current scope is intentionally narrow:
 
 - Fetch the newest papers from arXiv, Crossref, PubMed, Semantic Scholar, and OpenAlex.
+- Follow lab blogs and GitHub release feeds for agent, coding-agent, and benchmark signals.
 - Apply include and exclude keyword filters on title and abstract.
 - Optionally translate selected paper titles and abstract excerpts into Chinese
   with a pinned offline model, without an API key.
@@ -47,8 +48,11 @@ than a one-off script. The baseline includes:
 
 - Full config reference and commented examples: [`config.example.toml`](./config.example.toml)
 - Small starting profiles for common setups: [`docs/config-recipes.md`](./docs/config-recipes.md)
-- Ready-to-edit Feishu LLM, agent/coding benchmark, SWE, and Terminal-Bench arXiv
-  morning digest config: [`examples/feishu-lm-arxiv.toml`](./examples/feishu-lm-arxiv.toml)
+- Ready-to-edit Feishu LLM, LLM-agent, agent/coding benchmark, SWE, and
+  Terminal-Bench arXiv morning digest config:
+  [`examples/feishu-lm-arxiv.toml`](./examples/feishu-lm-arxiv.toml)
+- LLM agents, coding agents, and benchmarks across papers, lab blogs, and
+  GitHub releases: [`examples/agent-coverage.toml`](./examples/agent-coverage.toml)
 - Runtime and platform support policy: [`docs/compatibility-matrix.md`](./docs/compatibility-matrix.md)
 - Label taxonomy and triage labels: [`docs/label-taxonomy.md`](./docs/label-taxonomy.md)
 - Security disclosure and support routing: [`SECURITY.md`](./SECURITY.md) and [`SUPPORT.md`](./SUPPORT.md)
@@ -175,7 +179,7 @@ Field reference:
 - `output_dir`: Directory where dated and latest digests are written.
 - `request_delay_seconds`: Delay between source HTTP requests.
 - `request_timeout_seconds`: Per-request timeout for arXiv, Crossref, PubMed,
-  Semantic Scholar, and OpenAlex fetches.
+  Semantic Scholar, OpenAlex, RSS/Atom, and GitHub Atom fetches.
 - `fetch_retry_attempts`: Maximum number of fetch attempts for transient failures.
 - `fetch_retry_backoff_seconds`: Base backoff used between retry attempts.
 - `openalex_api_key_env`: Optional environment variable name for an OpenAlex API
@@ -183,12 +187,22 @@ Field reference:
 - `state`: Persistent history used for deduplication across runs.
 - `feedback`: Local per-paper feedback state keyed by `canonical_id`.
 - `notify`: Feedback-driven notification focus rules.
-- `source`: `arxiv`, `crossref`, `pubmed`, `semantic_scholar`, or `openalex`.
+- `source`: `arxiv`, `crossref`, `pubmed`, `semantic_scholar`, `openalex`,
+  `rss`, or `github`.
 - `categories`: arXiv categories such as `cs.AI`, `cs.CL`, or `cs.CV`.
   When the arXiv API is temporarily rate-limited, arXiv feeds fall back to
-  category RSS endpoints before failing the digest run.
+  category RSS endpoints before failing the digest run. For `rss` and `github`
+  feeds, categories are copied onto each item as extra labels.
 - `queries`: Required for `crossref`, `pubmed`, `semantic_scholar`, and
   `openalex` feeds.
+- `feed_urls`: Required for `rss`. Optional extra RSS/Atom URLs for `github`.
+  Each URL must be an absolute `http` or `https` URL. One failed URL fails
+  that feed.
+- `repositories`: GitHub `owner/name` watchlist for `github` feeds. With the
+  default `types = ["releases"]`, paper-digest reads
+  `https://github.com/{owner}/{name}/releases.atom`. `tags` and `commits` are
+  optional and build `tags.atom` and `commits.atom`. Leave `keywords` empty
+  when every release in the lookback window should be kept.
 - `types`: Optional Crossref work types such as `journal-article`, PubMed
   publication types such as `Journal Article` or `Review`, or Semantic Scholar
   publication types such as `Review` or `JournalArticle`, or OpenAlex work
@@ -726,7 +740,30 @@ keywords = ["agent", "benchmark"]
 exclude_keywords = ["survey"]
 max_results = 50
 max_items = 10
+
+[[feeds]]
+name = "LLM Agents (lab blogs)"
+source = "rss"
+feed_urls = ["https://openai.com/news/rss.xml", "https://deepmind.google/blog/rss.xml"]
+keywords = ["agent", "tool use", "multi-agent"]
+exclude_keywords = ["coding agent"]
+max_results = 30
+max_items = 8
+
+[[feeds]]
+name = "Coding Agents (GitHub releases)"
+source = "github"
+repositories = ["openai/codex", "anthropics/claude-code", "OpenHands/OpenHands"]
+types = ["releases"]
+keywords = []
+exclude_keywords = []
+max_results = 20
+max_items = 8
 ```
+
+`examples/agent-coverage.toml` is the fuller starting point for LLM agents,
+coding agents, and agent/coding benchmarks across arXiv, OpenAlex, lab blogs,
+and GitHub releases.
 
 ## Development
 
@@ -834,13 +871,16 @@ For manual validation runs, `workflow_dispatch` also accepts an optional
 `config_toml_override` input. When you provide it, that run uses the temporary
 config instead of `PAPER_DIGEST_CONFIG_TOML`.
 
-For the common "LLM, agent/coding benchmark, SWE, and Terminal-Bench papers
-from arXiv to Feishu every morning" setup, start from
+For the common "LLM, LLM-agent, agent/coding benchmark, SWE, and Terminal-Bench
+papers from arXiv to Feishu every morning" setup, start from
 [`examples/feishu-lm-arxiv.toml`](./examples/feishu-lm-arxiv.toml), replace the
 placeholder Feishu webhook, store the full file content in
 `PAPER_DIGEST_CONFIG_TOML`, and trigger `Daily Digest` manually once on `main`.
-The example excludes Security-focused papers from all four feeds and uses the
+The example excludes Security-focused papers from all five feeds and uses the
 workflow-managed offline translation model, so no `OPENAI_API_KEY` is required.
+For lab blogs and GitHub release watchlists, start from
+[`examples/agent-coverage.toml`](./examples/agent-coverage.toml) and copy the
+`rss` and `github` feeds you want into that morning config.
 
 The same workflow also accepts an optional `feedback_json_override` input.
 When you provide it, that run materializes the given JSON into

@@ -27,6 +27,7 @@ needs explicit maintainer validation before it should be advertised.
 | Surface | Status | Notes |
 | --- | --- | --- |
 | arXiv, Crossref, PubMed, Semantic Scholar, OpenAlex fetchers | Supported | Covered by unit tests and local verification. |
+| RSS/Atom and GitHub release, tag, and commit Atom fetchers | Supported | Covered by unit tests. Public feed URLs in `examples/agent-coverage.toml` were checked on 2026-12-08. One failed URL fails that feed. |
 | OpenAI analysis | Optional supported integration | Requires explicit API-key configuration and is disabled by default. |
 | Offline English-to-Chinese translation | Optional supported integration | Requires the `translation` extra and pinned model; the scheduled workflow installs and caches both. |
 | SMTP, Feishu, WeCom, Slack, Discord, Telegram delivery | Supported | Covered by unit tests; real credentials remain deployment-specific. |

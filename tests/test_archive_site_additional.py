@@ -498,6 +498,36 @@ class ArchiveSiteAdditionalTests(unittest.TestCase):
             "title:a title with punctuation",
         )
         self.assertEqual(
+            archive_site._canonical_id_from_payload(
+                None,
+                "tag:github.com,2008:Repository/1/v1",
+                "https://arxiv.org/abs/2604.12345v3",
+                "Title",
+                source="github",
+            ),
+            "arxiv:2604.12345",
+        )
+        self.assertEqual(
+            archive_site._canonical_id_from_payload(
+                None,
+                "tag:github.com,2008:Repository/1/v1",
+                "https://github.com/openai/codex/releases/tag/v1",
+                "v1",
+                source="GitHub",
+            ),
+            "github:tag:github.com,2008:repository/1/v1",
+        )
+        self.assertEqual(
+            archive_site._canonical_id_from_payload(
+                None,
+                None,
+                "https://example.com/post",
+                "A Post",
+                source="rss",
+            ),
+            "title:a post",
+        )
+        self.assertEqual(
             archive_site._normalize_keywords([" Agent ", "agent", "", "Vision"]),
             ["Agent", "Vision"],
         )

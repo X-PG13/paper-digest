@@ -44,6 +44,21 @@ scale as new paper sources and output channels are added.
 - Normalizes OpenAlex JSON metadata, reconstructed abstracts, authors, and
   topic/type metadata into the shared `Paper` model.
 
+### `paper_digest.syndication_client`
+
+- Fetches configured RSS 2.0 and Atom documents, including lab blogs and tech
+  posts.
+- Builds GitHub `releases.atom`, `tags.atom`, and `commits.atom` URLs from
+  `owner/name` watchlists, and also accepts explicit feed URLs.
+- Normalizes titles, HTML summaries, authors, timestamps, and links into the
+  shared `Paper` model.
+- Uses the feed entry id as the canonical identity for `rss` and `github`
+  items so version-only GitHub release titles do not collapse together.
+
+### `paper_digest.sources`
+
+- Dispatches each feed to the configured source client.
+
 ### `paper_digest.analysis`
 
 - Selects which papers should be enriched in a given run.
@@ -131,7 +146,7 @@ scale as new paper sources and output channels are added.
 - Centralizes bounded retry, timeout, and backoff behavior for upstream source
   fetches.
 - Keeps transient network handling consistent across arXiv, Crossref, PubMed,
-  Semantic Scholar, and OpenAlex.
+  Semantic Scholar, OpenAlex, RSS/Atom, and GitHub Atom feeds.
 
 ### `paper_digest.delivery`
 

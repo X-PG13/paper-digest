@@ -10,6 +10,7 @@ from .crossref_client import fetch_latest_crossref_papers
 from .openalex_client import fetch_latest_openalex_papers
 from .pubmed_client import fetch_latest_pubmed_papers
 from .semantic_scholar_client import fetch_latest_semantic_scholar_papers
+from .syndication_client import fetch_latest_github_papers, fetch_latest_rss_papers
 
 
 def fetch_feed_papers(
@@ -78,5 +79,21 @@ def fetch_feed_papers(
             retry_backoff_seconds=retry_backoff_seconds,
             contact_email=contact_email,
             api_key=openalex_api_key,
+        )
+    if feed.source == "rss":
+        return fetch_latest_rss_papers(
+            feed,
+            request_delay_seconds=request_delay_seconds,
+            request_timeout_seconds=request_timeout_seconds,
+            retry_attempts=retry_attempts,
+            retry_backoff_seconds=retry_backoff_seconds,
+        )
+    if feed.source == "github":
+        return fetch_latest_github_papers(
+            feed,
+            request_delay_seconds=request_delay_seconds,
+            request_timeout_seconds=request_timeout_seconds,
+            retry_attempts=retry_attempts,
+            retry_backoff_seconds=retry_backoff_seconds,
         )
     raise ValueError(f"unsupported feed source: {feed.source}")
