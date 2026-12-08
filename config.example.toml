@@ -143,7 +143,7 @@ fail_on_error = false
 [[feeds]]
 # Free-form label used in the generated digest.
 name = "LLM"
-# Supported sources: arxiv, crossref, pubmed, semantic_scholar, openalex
+# Supported sources: arxiv, crossref, pubmed, semantic_scholar, openalex, rss, github
 source = "arxiv"
 # Optional per-feed override: relevance, published_at, or hybrid.
 # sort_by = "relevance"
@@ -210,6 +210,40 @@ max_items = 10
 # exclude_keywords = ["survey"]
 # max_results = 50
 # max_items = 10
+
+# Example RSS/Atom feed for lab blogs and tech posts.
+# feed_urls are fetched as RSS 2.0 or Atom. Use keywords to keep one topic.
+# A ready-made three-topic config lives in examples/agent-coverage.toml.
+# [[feeds]]
+# name = "LLM Agents (lab blogs)"
+# source = "rss"
+# categories = ["LLM agents"]
+# feed_urls = [
+#   "https://openai.com/news/rss.xml",
+#   "https://deepmind.google/blog/rss.xml",
+#   "https://www.microsoft.com/en-us/research/blog/feed/",
+#   "https://mistral.ai/news/rss",
+#   "https://qwenlm.github.io/blog/index.xml",
+#   "https://bair.berkeley.edu/blog/feed.xml",
+# ]
+# keywords = ["agent", "tool use", "multi-agent"]
+# exclude_keywords = ["coding agent", "SWE-bench"]
+# max_results = 30
+# max_items = 8
+
+# Example GitHub release watchlist. repositories are owner/name.
+# types selects releases (default), tags, and/or commits.
+# Leave keywords empty to keep every release inside the lookback window.
+# [[feeds]]
+# name = "Coding Agents (GitHub releases)"
+# source = "github"
+# categories = ["coding agents"]
+# repositories = ["openai/codex", "anthropics/claude-code", "OpenHands/OpenHands"]
+# types = ["releases"]
+# keywords = []
+# exclude_keywords = []
+# max_results = 20
+# max_items = 8
 
 # Preferred notification configuration uses [[deliveries]].
 

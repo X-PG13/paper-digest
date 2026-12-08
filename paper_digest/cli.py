@@ -69,6 +69,7 @@ from .state import (
     save_state,
     summarize_action_notification_diff,
 )
+from .syndication_client import SyndicationClientError
 
 
 def build_parser() -> ArgumentParser:
@@ -483,6 +484,7 @@ def _main_digest(argv: Sequence[str]) -> int:
         OpenAlexClientError,
         PubMedClientError,
         SemanticScholarClientError,
+        SyndicationClientError,
     ) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

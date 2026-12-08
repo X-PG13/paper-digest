@@ -265,6 +265,8 @@ class ConfigAdditionalTests(unittest.TestCase):
             "semantic_scholar",
         )
         self.assertEqual(config_module._feed_source("openalex", "source"), "openalex")
+        self.assertEqual(config_module._feed_source("rss", "source"), "rss")
+        self.assertEqual(config_module._feed_source(" GitHub ", "source"), "github")
 
         with self.assertRaisesRegex(ConfigError, "type must be 'email'"):
             config_module._delivery_type(1, "type")

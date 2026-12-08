@@ -143,6 +143,10 @@ class Paper:
             return f"doi:{self.doi}"
         if self.arxiv_id:
             return f"arxiv:{self.arxiv_id}"
+        if self.source in {"rss", "github"}:
+            identity = self.paper_id.strip() or self.abstract_url.strip()
+            if identity:
+                return f"{self.source}:{identity.casefold()}"
         return f"title:{_normalize_title(self.title)}"
 
     def source_label(self) -> str:

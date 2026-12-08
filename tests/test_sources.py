@@ -260,6 +260,99 @@ class SourceDispatchTests(unittest.TestCase):
             api_key="openalex-secret",
         )
 
+    @patch("paper_digest.sources.fetch_latest_rss_papers")
+    def test_fetch_feed_papers_dispatches_to_rss(
+        self,
+        mock_fetch_latest_rss_papers,
+    ) -> None:
+        paper = Paper(
+            title="Lab note",
+            summary="Agent note",
+            authors=["OpenAI"],
+            categories=["Agents"],
+            paper_id="https://example.com/agent",
+            abstract_url="https://example.com/agent",
+            pdf_url=None,
+            published_at=datetime(2026, 4, 8, 0, 30, tzinfo=ZoneInfo("UTC")),
+            updated_at=datetime(2026, 4, 8, 0, 30, tzinfo=ZoneInfo("UTC")),
+            source="rss",
+            date_label="Published",
+        )
+        mock_fetch_latest_rss_papers.return_value = [paper]
+        feed = FeedConfig(
+            name="Lab blogs",
+            source="rss",
+            feed_urls=["https://example.com/feed.xml"],
+        )
+
+        papers = fetch_feed_papers(
+            feed,
+            now=datetime(2026, 4, 8, 0, 30, tzinfo=ZoneInfo("UTC")),
+            lookback_hours=24,
+            request_delay_seconds=0.0,
+            request_timeout_seconds=30,
+            retry_attempts=2,
+            retry_backoff_seconds=3.0,
+            contact_email=None,
+            openalex_api_key=None,
+        )
+
+        self.assertEqual(papers, [paper])
+        mock_fetch_latest_rss_papers.assert_called_once_with(
+            feed,
+            request_delay_seconds=0.0,
+            request_timeout_seconds=30,
+            retry_attempts=2,
+            retry_backoff_seconds=3.0,
+        )
+
+    @patch("paper_digest.sources.fetch_latest_github_papers")
+    def test_fetch_feed_papers_dispatches_to_github(
+        self,
+        mock_fetch_latest_github_papers,
+    ) -> None:
+        paper = Paper(
+            title="openai/codex: 1.2.3",
+            summary="Release notes",
+            authors=["openai"],
+            categories=["openai/codex"],
+            paper_id="tag:github.com,2008:Repository/1/v1.2.3",
+            abstract_url="https://github.com/openai/codex/releases/tag/v1.2.3",
+            pdf_url=None,
+            published_at=datetime(2026, 4, 8, 0, 30, tzinfo=ZoneInfo("UTC")),
+            updated_at=datetime(2026, 4, 8, 0, 30, tzinfo=ZoneInfo("UTC")),
+            source="github",
+            date_label="Released",
+        )
+        mock_fetch_latest_github_papers.return_value = [paper]
+        feed = FeedConfig(
+            name="Coding agents",
+            source="github",
+            repositories=["openai/codex"],
+            types=["releases"],
+        )
+
+        papers = fetch_feed_papers(
+            feed,
+            now=datetime(2026, 4, 8, 0, 30, tzinfo=ZoneInfo("UTC")),
+            lookback_hours=24,
+            request_delay_seconds=0.0,
+            request_timeout_seconds=30,
+            retry_attempts=2,
+            retry_backoff_seconds=3.0,
+            contact_email=None,
+            openalex_api_key=None,
+        )
+
+        self.assertEqual(papers, [paper])
+        mock_fetch_latest_github_papers.assert_called_once_with(
+            feed,
+            request_delay_seconds=0.0,
+            request_timeout_seconds=30,
+            retry_attempts=2,
+            retry_backoff_seconds=3.0,
+        )
+
     def test_fetch_feed_papers_rejects_unsupported_sources(self) -> None:
         feed = FeedConfig(
             name="Unsupported",

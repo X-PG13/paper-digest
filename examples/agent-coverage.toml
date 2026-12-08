@@ -1,0 +1,376 @@
+# LLM agents, coding agents, and agent/coding benchmarks.
+#
+# Three source kinds:
+# - arXiv and OpenAlex for papers
+# - RSS/Atom for lab blogs and tech posts
+# - GitHub release Atom feeds for open-source repos
+#
+# Timezone stays Asia/Shanghai, matching the scheduled morning digest.
+# Copy feeds into config.toml, or start from examples/feishu-lm-arxiv.toml when
+# the delivery target is Feishu. Blog URLs are repeated per topic so each
+# digest section can use its own keywords; paper-digest fetches each URL once
+# per feed.
+#
+# Checked 2026-12-08. These labs did not expose a usable RSS/Atom feed, so they
+# are not listed under feed_urls:
+# - Anthropic news/research/engineering pages. Watch anthropics/claude-code.
+# - Meta AI (ai.meta.com/blog). research.facebook.com/feed/ last built in 2023.
+# - xAI. No stable RSS/Atom URL could be verified.
+# - DeepSeek site and API docs. deepseek-ai/DeepSeek-Coder/releases.atom exists
+#   and currently has no release entries.
+# - Moonshot / Kimi product sites. MoonshotAI/kimi-cli is in the coding list.
+# GitHub topic Atom URLs redirect to HTML, and search.atom returns HTTP 406.
+# Repository lists below are a curated watchlist, not a search of new repos.
+# Set types = ["tags"] or ["commits"] on a github feed when releases.atom is
+# too quiet. commits.atom is noisier than releases.
+
+[app]
+timezone = "Asia/Shanghai"
+lookback_hours = 24
+output_dir = "output"
+request_delay_seconds = 3
+request_timeout_seconds = 60
+fetch_retry_attempts = 4
+fetch_retry_backoff_seconds = 10
+
+[state]
+enabled = true
+path = ".paper-digest-state/state.json"
+retention_days = 90
+
+[feedback]
+enabled = true
+path = ".paper-digest-state/feedback.json"
+
+[digest]
+template = "default"
+top_highlights = 5
+feed_key_points = 5
+
+[ranking]
+sort_by = "hybrid"
+
+[[feeds]]
+name = "LLM Agents"
+source = "arxiv"
+categories = ["cs.AI", "cs.CL", "cs.LG", "cs.MA"]
+keywords = [
+  "LLM agent",
+  "language model agent",
+  "multi-agent",
+  "multi agent",
+  "tool use",
+  "tool-use",
+  "function calling",
+  "agent memory",
+  "agent planning",
+  "agent framework",
+  "autonomous agent",
+  "agentic workflow",
+]
+exclude_keywords = [
+  "survey",
+  "tutorial",
+  "position paper",
+  "coding agent",
+  "code agent",
+  "software engineering agent",
+  "IDE agent",
+  "CLI agent",
+  "agent harness",
+  "SWE-bench",
+  "Terminal-Bench",
+  "agent benchmark",
+  "coding benchmark",
+  "LiveCodeBench",
+  "OSWorld",
+  "tau-bench",
+]
+max_results = 100
+max_items = 8
+
+[[feeds]]
+name = "Coding Agents"
+source = "arxiv"
+categories = ["cs.SE", "cs.AI", "cs.CL", "cs.LG"]
+keywords = [
+  "coding agent",
+  "code agent",
+  "software engineering agent",
+  "IDE agent",
+  "CLI agent",
+  "agent harness",
+  "coding harness",
+  "program repair",
+  "repository-level",
+  "code editing",
+]
+exclude_keywords = [
+  "survey",
+  "tutorial",
+  "position paper",
+  "SWE-bench",
+  "SWE bench",
+  "Terminal-Bench",
+  "terminal bench",
+  "agent benchmark",
+  "coding benchmark",
+  "LiveCodeBench",
+  "OSWorld",
+  "tau-bench",
+]
+max_results = 100
+max_items = 8
+
+[[feeds]]
+name = "Agent/Coding Benchmarks"
+source = "arxiv"
+categories = ["cs.AI", "cs.CL", "cs.SE", "cs.LG"]
+keywords = [
+  "agent benchmark",
+  "agentic benchmark",
+  "coding benchmark",
+  "coding agent benchmark",
+  "coding agent evaluation",
+  "SWE-bench",
+  "SWE bench",
+  "Terminal-Bench",
+  "terminal bench",
+  "LiveCodeBench",
+  "OSWorld",
+  "tau-bench",
+  "agent leaderboard",
+  "coding leaderboard",
+]
+exclude_keywords = ["survey", "tutorial", "position paper"]
+max_results = 100
+max_items = 8
+
+[[feeds]]
+name = "LLM Agents (OpenAlex)"
+source = "openalex"
+queries = ["LLM agent", "multi-agent tool use", "agent memory planning"]
+types = ["article", "preprint"]
+keywords = ["agent", "tool", "planning", "memory"]
+exclude_keywords = ["survey"]
+max_results = 25
+max_items = 5
+
+[[feeds]]
+name = "Coding Agents (OpenAlex)"
+source = "openalex"
+queries = ["coding agent", "software engineering agent", "IDE agent"]
+types = ["article", "preprint"]
+keywords = ["agent", "code", "software"]
+exclude_keywords = ["survey"]
+max_results = 25
+max_items = 5
+
+[[feeds]]
+name = "Agent/Coding Benchmarks (OpenAlex)"
+source = "openalex"
+queries = ["agent benchmark", "coding agent evaluation", "SWE-bench"]
+types = ["article", "preprint"]
+keywords = ["benchmark", "evaluation", "leaderboard"]
+exclude_keywords = ["survey"]
+max_results = 25
+max_items = 5
+
+[[feeds]]
+name = "LLM Agents (lab blogs)"
+source = "rss"
+categories = ["LLM agents"]
+feed_urls = [
+  "https://openai.com/news/rss.xml",
+  "https://deepmind.google/blog/rss.xml",
+  "https://research.google/blog/rss/",
+  "https://www.microsoft.com/en-us/research/blog/feed/",
+  "https://mistral.ai/news/rss",
+  "https://qwenlm.github.io/blog/index.xml",
+  "https://bair.berkeley.edu/blog/feed.xml",
+  "https://blog.ml.cmu.edu/feed/",
+  "https://news.mit.edu/rss/topic/artificial-intelligence2",
+  "https://allenai.org/rss.xml",
+  "https://crfm.stanford.edu/feed.xml",
+]
+keywords = [
+  "LLM agent",
+  "language model agent",
+  "multi-agent",
+  "multi agent",
+  "tool use",
+  "tool-use",
+  "function calling",
+  "agent memory",
+  "agent planning",
+  "agent framework",
+  "autonomous agent",
+  "agentic",
+  "computer use",
+]
+exclude_keywords = [
+  "coding agent",
+  "code agent",
+  "software engineering agent",
+  "IDE agent",
+  "CLI agent",
+  "agent harness",
+  "SWE-bench",
+  "Terminal-Bench",
+  "agent benchmark",
+  "coding benchmark",
+  "leaderboard",
+  "LiveCodeBench",
+  "OSWorld",
+]
+max_results = 30
+max_items = 8
+
+[[feeds]]
+name = "Coding Agents (lab blogs)"
+source = "rss"
+categories = ["coding agents"]
+feed_urls = [
+  "https://openai.com/news/rss.xml",
+  "https://deepmind.google/blog/rss.xml",
+  "https://research.google/blog/rss/",
+  "https://www.microsoft.com/en-us/research/blog/feed/",
+  "https://mistral.ai/news/rss",
+  "https://qwenlm.github.io/blog/index.xml",
+  "https://bair.berkeley.edu/blog/feed.xml",
+  "https://blog.ml.cmu.edu/feed/",
+  "https://news.mit.edu/rss/topic/artificial-intelligence2",
+  "https://allenai.org/rss.xml",
+  "https://crfm.stanford.edu/feed.xml",
+]
+keywords = [
+  "coding agent",
+  "code agent",
+  "software engineering agent",
+  "IDE agent",
+  "CLI agent",
+  "agent harness",
+  "coding harness",
+  "codex",
+  "claude code",
+  "openhands",
+]
+exclude_keywords = [
+  "SWE-bench",
+  "Terminal-Bench",
+  "LiveCodeBench",
+  "agent benchmark",
+  "coding benchmark",
+  "leaderboard",
+]
+max_results = 30
+max_items = 8
+
+[[feeds]]
+name = "Agent/Coding Benchmarks (lab blogs)"
+source = "rss"
+categories = ["benchmarks"]
+feed_urls = [
+  "https://openai.com/news/rss.xml",
+  "https://deepmind.google/blog/rss.xml",
+  "https://research.google/blog/rss/",
+  "https://www.microsoft.com/en-us/research/blog/feed/",
+  "https://mistral.ai/news/rss",
+  "https://qwenlm.github.io/blog/index.xml",
+  "https://bair.berkeley.edu/blog/feed.xml",
+  "https://blog.ml.cmu.edu/feed/",
+  "https://news.mit.edu/rss/topic/artificial-intelligence2",
+  "https://allenai.org/rss.xml",
+  "https://crfm.stanford.edu/feed.xml",
+]
+keywords = [
+  "agent benchmark",
+  "coding benchmark",
+  "agent evaluation",
+  "coding agent evaluation",
+  "SWE-bench",
+  "Terminal-Bench",
+  "LiveCodeBench",
+  "OSWorld",
+  "tau-bench",
+  "leaderboard",
+]
+exclude_keywords = ["survey", "tutorial"]
+max_results = 30
+max_items = 8
+
+[[feeds]]
+name = "LLM Agents (GitHub releases)"
+source = "github"
+categories = ["LLM agents"]
+repositories = [
+  "openai/openai-agents-python",
+  "langchain-ai/langgraph",
+  "microsoft/autogen",
+  "huggingface/smolagents",
+  "pydantic/pydantic-ai",
+  "google/adk-python",
+  "crewAIInc/crewAI",
+  "camel-ai/camel",
+  "FoundationAgents/MetaGPT",
+  "agno-agi/agno",
+  "Significant-Gravitas/AutoGPT",
+  "QwenLM/Qwen-Agent",
+]
+# The repository list is the topic filter. Leave keywords empty to keep every
+# release inside the lookback window. Release titles are often version numbers.
+types = ["releases"]
+keywords = []
+exclude_keywords = []
+max_results = 20
+max_items = 8
+
+[[feeds]]
+name = "Coding Agents (GitHub releases)"
+source = "github"
+categories = ["coding agents"]
+repositories = [
+  "openai/codex",
+  "anthropics/claude-code",
+  "OpenHands/OpenHands",
+  "Aider-AI/aider",
+  "google-gemini/gemini-cli",
+  "aaif-goose/goose",
+  "cline/cline",
+  "continuedev/continue",
+  "SWE-agent/SWE-agent",
+  "QwenLM/qwen-code",
+  "anomalyco/opencode",
+  "MoonshotAI/kimi-cli",
+]
+# Optional quiet watch targets with a valid releases.atom and no current
+# entries: bytedance/trae-agent, deepseek-ai/DeepSeek-Coder.
+types = ["releases"]
+keywords = []
+exclude_keywords = []
+max_results = 20
+max_items = 8
+
+[[feeds]]
+name = "Agent/Coding Benchmarks (GitHub releases)"
+source = "github"
+categories = ["benchmarks"]
+repositories = [
+  "SWE-bench/SWE-bench",
+  "SWE-bench/SWE-smith",
+  "multi-swe-bench/multi-swe-bench",
+  "harbor-framework/terminal-bench",
+  "LiveCodeBench/LiveCodeBench",
+  "bigcode-project/bigcodebench",
+  "xlang-ai/OSWorld",
+  "sierra-research/tau-bench",
+  "sierra-research/tau2-bench",
+  "UKGovernmentBEIS/inspect_evals",
+  "stanford-crfm/helm",
+  "ServiceNow/BrowserGym",
+]
+types = ["releases"]
+keywords = []
+exclude_keywords = []
+max_results = 20
+max_items = 8

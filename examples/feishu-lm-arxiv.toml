@@ -75,6 +75,18 @@ exclude_keywords = [
   "vulnerability",
   "adversarial attack",
   "malware",
+  "LLM agent",
+  "language model agent",
+  "multi-agent",
+  "multi agent",
+  "tool use",
+  "tool-use",
+  "function calling",
+  "agent memory",
+  "agent planning",
+  "agent framework",
+  "autonomous agent",
+  "agentic workflow",
   "software engineering",
   "SWE-bench",
   "coding agent",
@@ -88,6 +100,55 @@ exclude_keywords = [
 ]
 max_results = 100
 max_items = 10
+
+[[feeds]]
+name = "LLM Agents"
+source = "arxiv"
+categories = ["cs.AI", "cs.CL", "cs.LG", "cs.MA"]
+keywords = [
+  "LLM agent",
+  "language model agent",
+  "multi-agent",
+  "multi agent",
+  "tool use",
+  "tool-use",
+  "function calling",
+  "agent memory",
+  "agent planning",
+  "agent framework",
+  "autonomous agent",
+  "agentic workflow",
+]
+exclude_keywords = [
+  "survey",
+  "tutorial",
+  "position paper",
+  "security",
+  "prompt injection",
+  "jailbreak",
+  "vulnerability",
+  "adversarial attack",
+  "malware",
+  "coding agent",
+  "code agent",
+  "software engineering agent",
+  "IDE agent",
+  "CLI agent",
+  "agent harness",
+  "program repair",
+  "SWE-bench",
+  "SWE bench",
+  "Terminal-Bench",
+  "terminal bench",
+  "terminal agent",
+  "agent benchmark",
+  "coding benchmark",
+  "LiveCodeBench",
+  "OSWorld",
+  "tau-bench",
+]
+max_results = 150
+max_items = 8
 
 [[feeds]]
 name = "Agent/Coding Benchmarks"
@@ -114,6 +175,11 @@ keywords = [
   "computer-use benchmark",
   "tool-use benchmark",
   "web agent benchmark",
+  "LiveCodeBench",
+  "OSWorld",
+  "tau-bench",
+  "agent leaderboard",
+  "coding leaderboard",
 ]
 exclude_keywords = [
   "survey",
@@ -158,6 +224,10 @@ keywords = [
   "code repair",
   "test generation",
   "patch generation",
+  "IDE agent",
+  "CLI agent",
+  "agent harness",
+  "coding harness",
 ]
 exclude_keywords = [
   "survey",
@@ -174,6 +244,9 @@ exclude_keywords = [
   "terminal agent",
   "command line agent",
   "shell agent",
+  "LiveCodeBench",
+  "OSWorld",
+  "tau-bench",
 ]
 max_results = 150
 max_items = 8

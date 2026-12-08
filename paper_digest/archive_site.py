@@ -471,6 +471,7 @@ def _parse_papers(
             paper_id,
             abstract_url,
             title,
+            source=normalized_source,
         )
         slug = _paper_slug(normalized_canonical_id)
         reason_summary = ""
@@ -3322,6 +3323,8 @@ def _paper_source_links(paper: PaperArchive) -> list[tuple[str, str]]:
         "semantic_scholar",
         "pubmed",
         "crossref",
+        "rss",
+        "github",
     ]
     links: list[tuple[str, str]] = []
     seen: set[str] = set()
@@ -4271,6 +4274,7 @@ def _canonical_id_from_payload(
     paper_id: object,
     abstract_url: str,
     title: str,
+    source: str = "",
 ) -> str:
     if isinstance(canonical_id, str) and canonical_id.strip():
         return canonical_id.strip()
@@ -4283,6 +4287,8 @@ def _canonical_id_from_payload(
             return normalized
     if "arxiv.org/abs/" in abstract_url:
         return "arxiv:" + abstract_url.rstrip("/").split("/")[-1].lower().split("v")[0]
+    if source.casefold() in {"rss", "github"} and raw_paper_id:
+        return f"{source.casefold()}:{raw_paper_id.casefold()}"
     normalized_title = re.sub(r"[^a-z0-9]+", " ", title.casefold()).strip()
     return "title:" + " ".join(normalized_title.split())
 
@@ -4301,6 +4307,8 @@ def _source_display_label(value: str) -> str:
         "semantic_scholar": "Semantic Scholar",
         "pubmed": "PubMed",
         "crossref": "Crossref",
+        "rss": "RSS",
+        "github": "GitHub",
     }
     return labels.get(value.lower(), value)
 

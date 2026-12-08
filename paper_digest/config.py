@@ -6,6 +6,7 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
@@ -13,7 +14,16 @@ class ConfigError(ValueError):
     """Raised when the project configuration is invalid."""
 
 
-FeedSource = Literal["arxiv", "crossref", "pubmed", "semantic_scholar", "openalex"]
+FeedSource = Literal[
+    "arxiv",
+    "crossref",
+    "pubmed",
+    "semantic_scholar",
+    "openalex",
+    "rss",
+    "github",
+]
+GITHUB_FEED_SIGNALS = frozenset({"releases", "tags", "commits"})
 DeliveryTarget = Literal["digest", "per_feed"]
 DeliveryFocusTarget = Literal["digest", "separate"]
 DeliveryActionTarget = Literal["digest", "separate"]
@@ -57,6 +67,8 @@ class FeedConfig:
     max_results: int = 100
     max_items: int = 20
     sort_by: SortMode | None = None
+    feed_urls: list[str] = field(default_factory=list)
+    repositories: list[str] = field(default_factory=list)
 
 
 @dataclass(slots=True, frozen=True)
@@ -406,13 +418,33 @@ def _load_feed(raw_feed: Any, index: int) -> FeedConfig:
     categories = _string_list(feed.get("categories", []), f"feeds[{index}].categories")
     queries = _string_list(feed.get("queries", []), f"feeds[{index}].queries")
     types = _string_list(feed.get("types", []), f"feeds[{index}].types")
+    feed_urls = _http_urls(
+        _string_list(feed.get("feed_urls", []), f"feeds[{index}].feed_urls"),
+        f"feeds[{index}].feed_urls",
+    )
+    repositories = _github_repositories(
+        _string_list(feed.get("repositories", []), f"feeds[{index}].repositories"),
+        f"feeds[{index}].repositories",
+    )
 
     if source == "arxiv" and not categories:
         raise ConfigError(f"feeds[{index}].categories must not be empty for arxiv")
     if source in {"crossref", "pubmed", "semantic_scholar", "openalex"} and not queries:
+        raise ConfigError(f"feeds[{index}].queries must not be empty for {source}")
+    if source == "rss" and not feed_urls:
+        raise ConfigError(f"feeds[{index}].feed_urls must not be empty for rss")
+    if source == "github":
+        if not repositories and not feed_urls:
+            raise ConfigError(
+                f"feeds[{index}] needs repositories or feed_urls for github"
+            )
+        types = _github_signals(types, f"feeds[{index}].types")
+    elif feed_urls and source != "rss":
         raise ConfigError(
-            f"feeds[{index}].queries must not be empty for {source}"
+            f"feeds[{index}].feed_urls is only valid for rss and github feeds"
         )
+    if source != "github" and repositories:
+        raise ConfigError(f"feeds[{index}].repositories is only valid for github feeds")
 
     return FeedConfig(
         name=name,
@@ -434,6 +466,8 @@ def _load_feed(raw_feed: Any, index: int) -> FeedConfig:
             f"feeds[{index}].max_items",
         ),
         sort_by=_optional_sort_mode(feed.get("sort_by"), f"feeds[{index}].sort_by"),
+        feed_urls=feed_urls,
+        repositories=repositories,
     )
 
 
@@ -1285,33 +1319,78 @@ def _bool(value: Any, field_name: str) -> bool:
 
 
 def _feed_source(value: Any, field_name: str) -> FeedSource:
+    message = (
+        f"{field_name} must be 'arxiv', 'crossref', 'pubmed', "
+        "'semantic_scholar', 'openalex', 'rss', or 'github'"
+    )
     if not isinstance(value, str):
-        raise ConfigError(
-            f"{field_name} must be 'arxiv', 'crossref', 'pubmed', "
-            "'semantic_scholar', or 'openalex'"
-        )
+        raise ConfigError(message)
 
     normalized = value.strip().lower()
-    if normalized not in {
-        "arxiv",
-        "crossref",
-        "pubmed",
-        "semantic_scholar",
-        "openalex",
-    }:
-        raise ConfigError(
-            f"{field_name} must be 'arxiv', 'crossref', 'pubmed', "
-            "'semantic_scholar', or 'openalex'"
-        )
-    if normalized == "arxiv":
-        return "arxiv"
-    if normalized == "crossref":
-        return "crossref"
-    if normalized == "pubmed":
-        return "pubmed"
-    if normalized == "semantic_scholar":
-        return "semantic_scholar"
-    return "openalex"
+    sources: dict[str, FeedSource] = {
+        "arxiv": "arxiv",
+        "crossref": "crossref",
+        "pubmed": "pubmed",
+        "semantic_scholar": "semantic_scholar",
+        "openalex": "openalex",
+        "rss": "rss",
+        "github": "github",
+    }
+    if normalized not in sources:
+        raise ConfigError(message)
+    return sources[normalized]
+
+
+def _http_urls(values: list[str], field_name: str) -> list[str]:
+    urls: list[str] = []
+    for value in values:
+        if any(character.isspace() for character in value):
+            raise ConfigError(f"{field_name} must contain absolute http(s) URLs")
+        parsed = urlsplit(value)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise ConfigError(f"{field_name} must contain absolute http(s) URLs")
+        urls.append(value)
+    return urls
+
+
+def _github_repositories(values: list[str], field_name: str) -> list[str]:
+    repositories: list[str] = []
+    for value in values:
+        owner, separator, repo = value.partition("/")
+        if (
+            not separator
+            or not repo
+            or "/" in repo
+            or not _github_name_part(owner)
+            or not _github_name_part(repo)
+        ):
+            raise ConfigError(f"{field_name} must be GitHub repositories as owner/name")
+        repositories.append(value)
+    return repositories
+
+
+def _github_name_part(value: str) -> bool:
+    if not value or value.startswith(".") or value.endswith("."):
+        return False
+    return all(character.isalnum() or character in "._-" for character in value)
+
+
+def _github_signals(values: list[str], field_name: str) -> list[str]:
+    if not values:
+        return ["releases"]
+    signals: list[str] = []
+    seen: set[str] = set()
+    for value in values:
+        signal = value.lower()
+        if signal not in GITHUB_FEED_SIGNALS:
+            raise ConfigError(
+                f"{field_name} must be 'releases', 'tags', or 'commits' for github"
+            )
+        if signal in seen:
+            continue
+        seen.add(signal)
+        signals.append(signal)
+    return signals
 
 
 def _delivery_type(value: Any, field_name: str) -> DeliveryType:
