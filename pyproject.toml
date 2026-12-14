@@ -33,7 +33,7 @@ Changelog = "https://github.com/X-PG13/paper-digest/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 translation = [
-  "ctranslate2==4.9.1",
+  "ctranslate2==4.9.2",
   "sentencepiece==0.2.3",
 ]
 dev = [
@@ -42,7 +42,7 @@ dev = [
   "hatchling>=1.33.0",
   "mypy>=2.4.1",
   "pre-commit>=4.7.0",
-  "ruff>=0.17.6",
+  "ruff>=0.17.7",
   "twine>=7.0.0",
 ]
 
