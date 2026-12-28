@@ -33,7 +33,7 @@ Changelog = "https://github.com/X-PG13/paper-digest/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 translation = [
-  "ctranslate2==4.9.3",
+  "ctranslate2==4.9.5",
   "sentencepiece==0.2.3",
 ]
 dev = [
